@@ -1,23 +1,49 @@
 import { useEffect, useState } from "react";
 
 type LocationData = {
-  query: string;
+  ip: string;
+  success: boolean;
+  type: string;
+  continent: string;
+  continent_code: string;
   country: string;
-  countryCode: string;
-  regionName: string;
+  country_code: string;
+  region: string;
+  region_code: string;
   city: string;
-  zip: string;
-  lat: number;
-  lon: number;
-  timezone: string;
-  isp: string;
-  org: string;
-  as: string;
+  latitude: number;
+  longitude: number;
+  postal: string;
+  calling_code: string;
+  capital: string;
+  borders: string;
+  is_eu: boolean;
+
+  flag: {
+    img: string;
+    emoji: string;
+    emoji_unicode: string;
+  };
+
+  connection: {
+    asn: number;
+    org: string;
+    isp: string;
+    domain: string;
+  };
+
+  timezone: {
+    id: string;
+    abbr: string;
+    is_dst: boolean;
+    offset: number;
+    utc: string;
+  };
 };
 
 function App() {
-  const [loading, setLoading] = useState(true);
   const [location, setLocation] = useState<LocationData | null>(null);
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
   useEffect(() => {
@@ -32,110 +58,153 @@ function App() {
     try {
       setLoading(true);
 
-      const res = await fetch("http://ip-api.com/json/?fields=61439");
+      const response = await fetch("https://ipwho.is/");
+      const data: LocationData = await response.json();
 
-      const data = await res.json();
-
-      console.log(data);
-
-      if (data.status === "fail") {
-        setError(data.message);
+      if (!data.success) {
+        setError("Unable to fetch location.");
         return;
       }
 
       setLocation(data);
     } catch (err) {
       console.error(err);
-      setError("Unable to fetch location.");
+      setError("Failed to fetch location.");
     } finally {
       setLoading(false);
     }
   }
 
+  if (loading) {
+    return (
+      <div style={{ padding: 40, fontFamily: "Arial" }}>
+        <h2>Fetching your location...</h2>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div style={{ padding: 40, fontFamily: "Arial" }}>
+        <h2>{error}</h2>
+      </div>
+    );
+  }
+
   return (
     <div
       style={{
-        padding: "40px",
-        fontFamily: "Arial",
-        maxWidth: "700px",
+        maxWidth: 900,
         margin: "40px auto",
+        padding: 30,
+        fontFamily: "Arial",
+        border: "1px solid #ddd",
+        borderRadius: 12,
       }}
     >
-      <h1>IP Location Demo</h1>
-
-      {loading && <h2>Fetching location...</h2>}
-
-      {error && <h3 style={{ color: "red" }}>{error}</h3>}
+      <h1>🌍 IP Location Information</h1>
 
       {location && (
-        <div
-          style={{
-            border: "1px solid #ddd",
-            padding: "20px",
-            borderRadius: "10px",
-            lineHeight: 1.8,
-          }}
-        >
-          <h2>Detected Information</h2>
+        <>
+          <hr />
+
+          <h2>General</h2>
 
           <p>
-            <strong>IP:</strong> {location.query}
+            <strong>IP:</strong> {location.ip}
           </p>
-
           <p>
-            <strong>Country:</strong> {location.country}
+            <strong>Type:</strong> {location.type}
           </p>
-
           <p>
-            <strong>Country Code:</strong> {location.countryCode}
+            <strong>Continent:</strong> {location.continent}
           </p>
-
           <p>
-            <strong>State:</strong> {location.regionName}
+            <strong>Country:</strong> {location.flag.emoji} {location.country}
           </p>
-
+          <p>
+            <strong>State:</strong> {location.region}
+          </p>
           <p>
             <strong>City:</strong> {location.city}
           </p>
-
           <p>
-            <strong>ZIP:</strong> {location.zip}
+            <strong>Postal Code:</strong> {location.postal}
+          </p>
+          <p>
+            <strong>Capital:</strong> {location.capital}
+          </p>
+          <p>
+            <strong>Latitude:</strong> {location.latitude}
+          </p>
+          <p>
+            <strong>Longitude:</strong> {location.longitude}
           </p>
 
-          <p>
-            <strong>Latitude:</strong> {location.lat}
-          </p>
+          <a
+            href={`https://www.google.com/maps?q=${location.latitude},${location.longitude}`}
+            target="_blank"
+            rel="noreferrer"
+          >
+            📍 Open in Google Maps
+          </a>
+
+          <hr />
+
+          <h2>Connection</h2>
 
           <p>
-            <strong>Longitude:</strong> {location.lon}
+            <strong>ISP:</strong> {location.connection.isp}
           </p>
-
           <p>
-            <strong>Timezone:</strong> {location.timezone}
+            <strong>Organization:</strong> {location.connection.org}
           </p>
-
           <p>
-            <strong>ISP:</strong> {location.isp}
+            <strong>ASN:</strong> {location.connection.asn}
           </p>
-
           <p>
-            <strong>Organization:</strong> {location.org}
-          </p>
-
-          <p>
-            <strong>AS:</strong> {location.as}
+            <strong>Domain:</strong> {location.connection.domain}
           </p>
 
           <hr />
 
-          <a
-            href={`https://www.google.com/maps?q=${location.lat},${location.lon}`}
-            target="_blank"
-            rel="noreferrer"
-          >
-            Open Approximate Location in Google Maps
-          </a>
-        </div>
+          <h2>Timezone</h2>
+
+          <p>
+            <strong>Timezone:</strong> {location.timezone.id}
+          </p>
+          <p>
+            <strong>Abbreviation:</strong> {location.timezone.abbr}
+          </p>
+          <p>
+            <strong>UTC:</strong> {location.timezone.utc}
+          </p>
+          <p>
+            <strong>Offset:</strong> {location.timezone.offset}
+          </p>
+
+          <hr />
+
+          <h2>Other</h2>
+
+          <p>
+            <strong>Calling Code:</strong> +{location.calling_code}
+          </p>
+          <p>
+            <strong>European Union:</strong> {location.is_eu ? "Yes" : "No"}
+          </p>
+          <p>
+            <strong>Borders:</strong> {location.borders}
+          </p>
+
+          <hr />
+
+          <h2>Flag</h2>
+
+          <img src={location.flag.img} alt={location.country} width={120} />
+
+          <p style={{ fontSize: 30 }}>{location.flag.emoji}</p>
+        </>
       )}
     </div>
   );
